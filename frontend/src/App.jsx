@@ -1,22 +1,20 @@
-import { useState, useEffect } from "react";
-import { api } from "./api/client";
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import Login from './pages/Login'
+import AuthSuccess from "./pages/AuthSucess";
 
-function App(){
-  const [status, setStatus] = useState("Checking...");
+function Home() {
+  return <h1>Welcome to QueryNest</h1>;
+}
 
-  useEffect(()=> {
-    api.get("/health")
-    .then(res => setStatus(res.data.status))
-    .catch((err) => {console.error(err)
-                      setStatus(err.message)
-    })
-  },[])
-  
-  return(
-    <div>
-      <h1>QueryNest</h1>
-      <p>Backend status: {status}</p>
-    </div>
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/auth/success" element={<AuthSuccess />} />
+        <Route path="/" element={<Home />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
