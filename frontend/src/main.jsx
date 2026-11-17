@@ -4,11 +4,14 @@ import './index.css'
 import React from "react";
 import App from "./App";
 import { AuthProvider } from "./auth/AuthContext";
+import { ChatProvider } from './chat/ChatContext';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>
-      <App />
+      <ChatProvider>
+        <App />
+      </ChatProvider>
     </AuthProvider>
   </StrictMode>,
 )

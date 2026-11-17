@@ -1,17 +1,16 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Login from './pages/Login'
+import Home from './pages/Home'
 import AuthSuccess from "./pages/AuthSucess";
+import ChatPage from './pages/ChatPage'
 
-function Home() {
-  return <h1>Welcome to QueryNest</h1>;
-}
+
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Login />} />
         <Route path="/auth/success" element={<AuthSuccess />} />
+        <Route path="/chats" element={<ChatPage />} />
         <Route path="/" element={<Home />} />
       </Routes>
     </BrowserRouter>

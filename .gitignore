@@ -37,3 +37,10 @@ coverage/
 
 # 🔹 Misc
 *.local
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+ai_project_review_2026.txt
