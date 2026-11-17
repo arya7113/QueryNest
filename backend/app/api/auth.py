@@ -1,16 +1,15 @@
 from fastapi import APIRouter,Request, HTTPException
 from fastapi.responses import RedirectResponse
 from jose import jwt
-from fastapi.responses import JSONResponse
 import httpx
 
 from app.core.config import settings
-from app.core.security import create_access_token, get_current_user
+from app.core.security import create_access_token
 from app.services.user_service import get_or_create_user
 
-router = APIRouter()
+router = APIRouter(prefix="/auth", tags=["auth"])
 
-@router.get("/auth/google")
+@router.get("/google")
 def google_login():
     # Redirect the user to Google's OAuth 2.0 server
     google_auth_url = (
@@ -19,10 +18,11 @@ def google_login():
         f"&client_id={settings.GOOGLE_CLIENT_ID}"
         f"&redirect_uri={settings.GOOGLE_REDIRECT_URI}"
         "&scope=openid%20email%20profile"
+        "&prompt=select_account"
     )
     return RedirectResponse(google_auth_url)
 
-@router.get("/auth/google/callback")
+@router.get("/google/callback")
 def google_callback(request: Request):
     code = request.query_params.get("code")
 
