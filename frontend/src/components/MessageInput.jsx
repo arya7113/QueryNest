@@ -5,24 +5,32 @@ const MessageInput = () => {
     const { handleSendMessage } = useContext(ChatContext);
     const [text, setText] = useState("");
 
-    async function onSend() {
+    async function onSend(e) {
+        e.preventDefault();   // stop the form from reloading the page
         if (text.trim() === "") return;
 
         await handleSendMessage(text);
         setText("");
     }
 
-    
-    
     return (
-        <div>
-            <input
-                type="text"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Type your message..."
-            />
-            <button onClick={onSend}>Send</button>
+        <div className="border-t border-gray-200 bg-white">
+            <form onSubmit={onSend} className="max-w-3xl mx-auto px-4 py-4 flex gap-2">
+                <input
+                    type="text"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Ask anything..."
+                    className="flex-1 px-4 py-3 rounded-xl border border-gray-300 outline-none focus:border-gray-500 transition-colors"
+                />
+                <button
+                    type="submit"
+                    disabled={text.trim() === ""}
+                    className="px-5 py-3 rounded-xl bg-gray-900 text-white text-sm font-medium hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                    Send
+                </button>
+            </form>
         </div>
     );
 }
