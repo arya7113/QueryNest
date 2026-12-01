@@ -13,7 +13,7 @@ export const ChatProvider = ({ children }) => {
     const [currentChatId, setCurrentChatId] = useState(null);
     const [messages, setMessages] = useState([]);
     const [loadingMessages, setLoadingMessages] = useState(false);
-    
+    const [thinking, setThinking] = useState(false);
 
     
     useEffect(() => {
@@ -46,19 +46,31 @@ export const ChatProvider = ({ children }) => {
         if (!text) return;
         
         if (!currentChatId) {
-            const res = await createChatWithFirstMessage(text);
-            const { chat, message } = res.data;
-            setChats((prev) => [chat, ...prev]);
-            navigate(`/chats/${chat.id}`);
-            setMessages([message]);
+            const tempMessage = {id: `temp-${Date.now()}`, role: "user", content: text};
+            setMessages([tempMessage]);
+            try{
+                setThinking(true);
+                const res = await createChatWithFirstMessage(text);
+                const { chat, assistant_message } = res.data;
+                setChats((prev) => [chat, ...prev]);
+                navigate(`/chats/${chat.id}`);
+
+                setMessages((prev) => [...prev, assistant_message]);
+            } finally {
+                setThinking(false);
+            }   
             return;  // Exit the function after creating a new chat and sending the first message
         }
-
-        const res = await sendMessage({ chat_id: currentChatId, 
-                            role: "user", 
-                            content: text });
-        setMessages((prev) => [...prev, res.data]);
-
+        const tempMessage = {id: `temp-${Date.now()}`, role: "user", content: text};
+        setMessages((prev) => [...prev, tempMessage]);
+        try{
+            setThinking(true);
+            const res = await sendMessage({ chat_id: currentChatId,  
+                                content: text });
+            setMessages((prev) => [...prev ,res.data.assistant_message]);
+        } finally {
+            setThinking(false);
+        }
     };
 
 
@@ -88,9 +100,9 @@ export const ChatProvider = ({ children }) => {
         }
     };
     
-
+    
     return (
-        <ChatContext.Provider value={{ chats, currentChatId, setCurrentChatId, handleNewChat, messages, loadingMessages, handleSendMessage, handleDeleteChat }}>
+        <ChatContext.Provider value={{ chats, currentChatId, setCurrentChatId, handleNewChat, messages, loadingMessages, handleSendMessage, handleDeleteChat, thinking }}>
             {children}
         </ChatContext.Provider>
     );
