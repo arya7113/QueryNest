@@ -12,6 +12,10 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str
 
+    DEEPSEEK_API_KEY: str
+    DEEPSEEK_BASE_URL: str
+    LLM_MODEL: str
+
     class Config:
         env_file = ".env"
 
