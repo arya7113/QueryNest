@@ -44,3 +44,44 @@ def mark_downloaded(arxiv_id):
     conn.commit()
     cur.close()
     conn.close()
+
+
+def get_papers_to_chunk():
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("""
+                SELECT id, arxiv_id FROM papers WHERE status = 'pending' AND source_type IS NOT NULL
+                """)
+    papers = cur.fetchall()
+    cur.close()
+    conn.close()
+
+    return papers  # Return a list of tuples (id, arxiv_id) for papers to chunk or an empty list if no papers are found
+
+
+def save_chunks(paper_id, chunks):
+    conn = get_conn()
+    cur = conn.cursor()
+    for chunk in chunks:
+        cur.execute("""
+                    INSERT INTO chunks (paper_id, content, chunk_index, section, token_count) 
+                    VALUES (%s, %s, %s, %s, %s)
+                    """, (paper_id, chunk["content"], chunk["chunk_index"], chunk["section"], chunk["token_count"]))
+    cur.execute("""
+                UPDATE papers SET status = 'processed' WHERE id = %s
+                """, (paper_id,))
+
+    conn.commit()
+    cur.close()
+    conn.close()
+
+def mark_failed(paper_id):
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("""
+                UPDATE papers SET status = 'failed' WHERE id = %s
+                """, (paper_id,))
+    
+    conn.commit()
+    cur.close()
+    conn.close()
