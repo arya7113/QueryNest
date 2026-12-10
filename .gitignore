@@ -44,3 +44,6 @@ __pycache__/
 *$py.class
 *.so
 ai_project_review_2026.txt
+
+# Data
+backend/data/
