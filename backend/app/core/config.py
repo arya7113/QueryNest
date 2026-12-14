@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     DEEPSEEK_BASE_URL: str
     LLM_MODEL: str
 
+    QDRANT_URL: str
+
     class Config:
         env_file = ".env"
 
