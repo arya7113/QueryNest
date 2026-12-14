@@ -1,4 +1,5 @@
 from app.db.database import get_conn
+from psycopg2.extras import RealDictCursor
 
 
 def save_paper(metadata):
@@ -85,3 +86,15 @@ def mark_failed(paper_id):
     conn.commit()
     cur.close()
     conn.close()
+
+def get_chunks_to_index():
+    conn = get_conn()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+                SELECT chunks.id, chunks.paper_id, papers.arxiv_id, chunks.content, chunks.chunk_index, chunks.section FROM chunks JOIN papers ON chunks.paper_id = papers.id
+                """)
+    chunks = cur.fetchall()
+    cur.close()
+    conn.close()
+    return chunks  
+
