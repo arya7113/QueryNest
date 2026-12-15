@@ -85,23 +85,23 @@ def hybrid_search(question, limit=5, arxiv_id=None, published_after=None):
     return results
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
     # create_collection()
     # chunks = get_chunks_to_index()
     # count = index_chunks(chunks)
     # print(count)
 
-    tests = [
-    ("what is IsRel token", {}),
-    ("how do models decide when to retrieve", {}),
-    ("attention mechanism", {"arxiv_id": "1706.03762"}),
-    ]
-    for q, filters in tests:
-        result = hybrid_search(q, **filters)
-        ids = [r["chunk_id"] for r in result]
-        chunks = get_chunks_by_ids(ids)
-        print("##", q)
-        for c in chunks:
-            print(" -", c["arxiv_id"], "IsRel" in c["content"], c["content"][:110])
+    # tests = [
+    # ("what is IsRel token", {}),
+    # ("how do models decide when to retrieve", {}),
+    # ("attention mechanism", {"arxiv_id": "1706.03762"}),
+    # ]
+    # for q, filters in tests:
+    #     result = hybrid_search(q, **filters)
+    #     ids = [r["chunk_id"] for r in result]
+    #     chunks = get_chunks_by_ids(ids)
+    #     print("##", q)
+    #     for c in chunks:
+    #         print(" -", c["arxiv_id"], "IsRel" in c["content"], c["content"][:110])
 
     
