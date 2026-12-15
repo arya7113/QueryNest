@@ -91,10 +91,29 @@ def get_chunks_to_index():
     conn = get_conn()
     cur = conn.cursor(cursor_factory=RealDictCursor)
     cur.execute("""
-                SELECT chunks.id, chunks.paper_id, papers.arxiv_id, chunks.content, chunks.chunk_index, chunks.section FROM chunks JOIN papers ON chunks.paper_id = papers.id
+                SELECT chunks.id, chunks.paper_id, papers.arxiv_id, chunks.content, chunks.chunk_index, chunks.section, papers.published_at FROM chunks JOIN papers ON chunks.paper_id = papers.id
                 """)
     chunks = cur.fetchall()
     cur.close()
     conn.close()
     return chunks  
 
+def get_chunks_by_ids(ids):
+    conn = get_conn()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+                    SELECT chunks.id, chunks.content, chunks.section, chunks.chunk_index,
+                        papers.arxiv_id, papers.title
+                    FROM chunks
+                    JOIN papers ON chunks.paper_id = papers.id
+                    WHERE chunks.id = ANY(%s::uuid[])
+                """, (ids,))
+    chunks = cur.fetchall()
+    cur.close()
+    conn.close()
+
+    by_ids = {chunk["id"]:chunk for chunk in chunks}
+    ordered = []
+    for i in ids:
+        ordered.append(by_ids[i])
+    return ordered
