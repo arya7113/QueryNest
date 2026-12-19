@@ -2,15 +2,17 @@ import { useState, useContext } from "react";
 import { ChatContext } from "../chat/ChatContext";
 
 const MessageInput = () => {
-    const { handleSendMessage } = useContext(ChatContext);
+    const { handleSendMessage, thinking} = useContext(ChatContext);
     const [text, setText] = useState("");
 
     async function onSend(e) {
         e.preventDefault();   // stop the form from reloading the page
+        if (thinking) return;
         if (text.trim() === "") return;
-
-        await handleSendMessage(text);
+        const message = text;
         setText("");
+        await handleSendMessage(message);
+
     }
 
     return (
@@ -25,7 +27,7 @@ const MessageInput = () => {
                 />
                 <button
                     type="submit"
-                    disabled={text.trim() === ""}
+                    disabled={text.trim() === "" || thinking}
                     className="px-5 py-3 rounded-xl bg-gray-900 text-white text-sm font-medium hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                     Send
